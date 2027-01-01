@@ -204,19 +204,17 @@ export function exportAll() {
     const raw = localStorage.getItem(k);
     if (!raw) return;
 
-    // Theme is intentionally stored as a plain string ("light", "dark" or
-    // "system"), unlike the JSON-encoded progress/settings values.
+    // Theme is stored as plain text, unlike the JSON-encoded progress values.
     if (k === KEYS.theme) {
       out[k] = raw;
       return;
     }
 
-    // A single malformed local value must not prevent the rest of a user's
-    // progress from syncing or being exported.
+    // One malformed local value must not block the rest of a user's progress export.
     try {
       out[k] = JSON.parse(raw);
     } catch {
-      // Skip this invalid entry; leave the original local value untouched.
+      // Skip this invalid entry without changing the original local value.
     }
   });
   return out;
