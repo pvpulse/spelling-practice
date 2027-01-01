@@ -201,8 +201,23 @@ export function saveDailyLocal(d) {
 export function exportAll() {
   const out = {};
   Object.values(KEYS).forEach((k) => {
-    const v = localStorage.getItem(k);
-    if (v) out[k] = JSON.parse(v);
+    const raw = localStorage.getItem(k);
+    if (!raw) return;
+
+    // Theme is intentionally stored as a plain string ("light", "dark" or
+    // "system"), unlike the JSON-encoded progress/settings values.
+    if (k === KEYS.theme) {
+      out[k] = raw;
+      return;
+    }
+
+    // A single malformed local value must not prevent the rest of a user's
+    // progress from syncing or being exported.
+    try {
+      out[k] = JSON.parse(raw);
+    } catch {
+      // Skip this invalid entry; leave the original local value untouched.
+    }
   });
   return out;
 }
